@@ -184,7 +184,7 @@ sudo reboot
 [g]: https://github.com/cvele/imgc
 [h]: https://old.reddit.com/r/PleX/comments/1nk5p6u/small_tool_to_shrink_plex_and_other_image_caches/
 [i]: https://github.com/ptr727/PlexCleaner
-[j]: https://github.com/jorenn92/Maintainerr
+[j]: https://github.com/Maintainerr/Maintainerr
 [k]: https://github.com/Schaka/janitorr
 [l]: https://support.plex.tv/articles/235974187-enable-repository-updating-for-supported-linux-server-distributions
 [m]: https://old.reddit.com/r/PleX/comments/lxns0n/why_does_seek_suck/gpo9nj4
