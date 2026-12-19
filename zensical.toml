@@ -219,6 +219,9 @@ nav = [
       "os/debian/README.md",
       "os/debian/troubleshooting.md",
     ] },
+    { "Incus" = [
+      "os/incus/README.md",
+    ] },
     "os/kindle.md",
     "os/pikvm.md",
     { "Proxmox (PVE)" = [
