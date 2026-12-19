@@ -1,6 +1,20 @@
 # [Release Changelog](https://keepachangelog.com/en/1.0.0/)
 
-## 4.3.1.:
+## 4.3.2:
+Add initial Incus documentation.
+
+Added:
+* os/incus - Incus VM/LXC/App container manager.
+* game/escape_from_tarkov - Monitor color profile configuration.
+* windows/troubleshooting.md - unhide user directory.
+* docs/service/opentofu - Implementation of GPG support for secret key
+  rotations.
+
+Changed:
+* Update the Maintainerr link.
+* Clarified used imapsync options in test sync and systemd timer.
+
+## 4.3.1:
 Add betterbird documentation.
 
 Added:
