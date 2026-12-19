@@ -1,8 +1,17 @@
 # Troubleshooting
 
+## Home directory not appearing in Explorer
+Windows 11 hides user home directories by default.
+
+Unhide Users directory.
+``` powershell
+# Run as administrator.
+attrib -h -s C:\Users
+```
+
 ## Applications Not Appearing in Start Menu Searches
-Background Tasks need to be enabled for the application index to be updated when
-new programs are installed.
+Background Tasks need to be enabled for the application index to be updated
+when new programs are installed.
 
 !!! example "⌘ + r ➔ ms-settings:privacy-backgroundapps"
     Let apps run in the background: ✔
