@@ -4,6 +4,31 @@
     [FIKA][b] should be in-place compatible with Tushonka. Both only currently
     support pre 1.0 releases. Use PVE. Original [SPT][a] is mothballed.
 
+## [Filters][h]
+Tarkov typically runs very dark. Setting a custom monitor color profile
+balances these colors [without modifying game files][g].
+
+Download [FILTRE_EFT.icm][i] directly or from [video][h].
+
+### Setup
+!!! example "⌘ ➔ Color Management ➔ Advanced ➔ Change system defaults"
+    * Advanced
+        * Use windows display calibration: ✔
+    * All Profiles
+        * Add: **FILTRE_EFT.icm**
+
+!!! example "⌘ ➔ Color Management ➔ Advanced ➔ Change system defaults ➔ Devices"
+    * Device: **{GAMING MONITOR}**
+        * Add ➔ FILTRE_EFT.icm
+        * Add ➔ sRGB Color Space Profile.icm
+
+## Set Color Profile
+Revert to **sRGB Color Space Profile.icm** after playing.
+
+!!! example "⌘ ➔ Color Management ➔ Advanced ➔ Change system defaults ➔ Devices"
+    * Device: **{GAMING MONITOR}**
+        * FILTRE_EFT.icm: **Set as Default Profile**
+
 ## Settings
 
 !!! example "EFT ➔ ⚙"
@@ -60,3 +85,7 @@
 [b]: https://github.com/project-fika
 [f]: https://sp-tushonka.com
 [g]: https://github.com/SP-Tushonka
+
+[h]: https://www.youtube.com/watch?v=A8JDbudvrU8
+[i]: https://drive.google.com/file/d/1N3AzpeVRt-JY4EHdz5aBWkp7XZjiDjH4/view
+[g]: https://old.reddit.com/r/ZephyrusG14/comments/qupwng/tutorial_finding_and_using_display_calibration/
