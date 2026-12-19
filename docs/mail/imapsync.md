@@ -1,142 +1,109 @@
 # [imapsync][a]
 Sync gmail to local imap server.
 
+!!! danger "Email is considered abandoned after 180 days"
+    [Electronic Communications Privacy Act (ECPA)][f] considers email stored on
+    remote systems [abandoned][e] and legally discoverable without a
+    **warrant** after 180 days.
+
+    Highly recommended removing email from mail systems you do not personally
+    control a few days before this limit.
+
 ## Setup
+``` bash
+git clone https://github.com/imapsync/imapsync /opt/imapsync
 
-=== "[Arch][b]"
-    ``` bash
-    git clone https://github.com/imapsync/imapsync
+# Dependency / Pre-requisite list.
+# ./INSTALL.d/prerequisities_imapsync
 
-    paru -Ss cpanminus
-    sudo pkgfile --update
-    ./INSTALL.d/prerequisities_imapsync
+# Perl dependencies
+apt install libio-tee-perl \
+   libmail-imapclient-perl \
+   libterm-readkey-perl \
+   libunicode-string-perl \
+   libcrypt-openssl-rsa-perl \
+   libdata-uniqid-perl \
+   libjson-perl \
+   liblwp-online-perl \
+   libreadonly-perl \
+   libfile-copy-recursive-perl \
+   libio-socket-inet6-perl \
+   libsys-meminfo-perl \
+   libregexp-common-perl \
+   libfile-tail-perl \
+   libauthen-ntlm-perl \
+   libcgi-pm-perl \
+   libclass-load-perl \
+   libcrypt-ssleay-perl \
+   libdigest-hmac-perl \
+   libdist-checkconflicts-perl \
+   libencode-imaputf7-perl \
+   libio-compress-perl \
+   libio-socket-ssl-perl \
+   libmodule-scandeps-perl \
+   libnet-dbus-perl \
+   libnet-ssleay-perl \
+   libpar-packer-perl \
+   libtest-fatal-perl \
+   libtest-mock-guard-perl \
+   libtest-mockobject-perl \
+   libtest-pod-perl \
+   libtest-requires-perl \
+   libtest-simple-perl \
+   liburi-perl \
+   libtest-nowarnings-perl \
+   libtest-deep-perl \
+   libtest-warn-perl \
+   libjson-webtoken-perl \
+   cpanminus \
+   make
 
-    paru -S perl-cgi \
-       perl-crypt-openssl-rsa \
-       perl-data-uniqid \
-       perl-digest-hmac \
-       perl-dist-checkconflicts \
-       perl-file-copy-recursive \
-       perl-io-socket-inet6 \
-       perl-io-socket-ssl \
-       perl-io-tee \
-       perl-json \
-       perl-html-parser \
-       perl-libwww \
-       perl-module-implementation \
-       perl-module-runtime \
-       perl-module-scandeps \
-       perl-net-ssleay \
-       perl-net-dns \
-       perl-package-stash \
-       perl-package-stash-xs \
-       perl-parse-recdescent \
-       perl-readonly \
-       perl-regexp-common \
-       perl-term-readkey \
-       perl-test-fatal \
-       perl-test-mockobject \
-       perl-test-pod \
-       perl-test-requires \
-       perl-test-nowarnings \
-       perl-test-deep \
-       perl-try-tiny \
-       perl-uri \
-       perl-file-tail
-
-    sudo /usr/bin/vendor_perl/cpanm Mail::IMAPClient Unicode::String Sys::MemInfo
-
-    ./imapsync  # should display help if installed correctly.
-    ```
-
-=== "[Debian][c]"
-    ``` bash
-    git clone https://github.com/imapsync/imapsync
-
-    # Dependency / Pre-requisite list.
-    ./INSTALL.d/prerequisities_imapsync
-
-    # Perl dependencies
-    apt install libio-tee-perl \
-       libmail-imapclient-perl \
-       libterm-readkey-perl \
-       libunicode-string-perl \
-       libcrypt-openssl-rsa-perl \
-       libdata-uniqid-perl \
-       libjson-perl \
-       liblwp-online-perl \
-       libreadonly-perl \
-       libfile-copy-recursive-perl \
-       libio-socket-inet6-perl \
-       libsys-meminfo-perl \
-       libregexp-common-perl \
-       libfile-tail-perl \
-       libauthen-ntlm-perl \
-       libcgi-pm-perl \
-       libclass-load-perl \
-       libcrypt-ssleay-perl \
-       libdigest-hmac-perl \
-       libdist-checkconflicts-perl \
-       libencode-imaputf7-perl \
-       libio-compress-perl \
-       libio-socket-ssl-perl \
-       libmodule-scandeps-perl \
-       libnet-dbus-perl \
-       libnet-ssleay-perl \
-       libpar-packer-perl \
-       libtest-fatal-perl \
-       libtest-mock-guard-perl \
-       libtest-mockobject-perl \
-       libtest-pod-perl \
-       libtest-requires-perl \
-       libtest-simple-perl \
-       liburi-perl \
-       libtest-nowarnings-perl \
-       libtest-deep-perl \
-       libtest-warn-perl \
-       libjson-webtoken-perl \
-       cpanminus \
-       make
-
-    ./imapsync  # should display help if installed correctly.
-    ```
+chmod -R root:root /opt/imapsync
+/opt/imapsync/imapsync  # should display help if installed correctly.
+```
 
 ### Create password files.
 ``` bash
 # Create a security imapsync config directory.
 mkdir -p ~/.config/imapsync && chmod 0700 ~/.config/imapsync
-vim .config/imapsync/{gmail,personal}
+vim .config/imapsync/{gmail,mox}
 
 # Set gmail Application password and lockdown file.
 # https://myaccount.google.com/apppasswords
 chmod 0400 ~/.config/imapsync/gmail
 
 # Set personal mail server password and lock file.
-chmod 0400 ~/.config/imapsync/personal
+chmod 0400 ~/.config/imapsync/mox
 ```
 
 ## Test Sync
+Test sync with [gmail][d]. Ensure that both accounts connect and can enumerate
+data.
+
 ``` bash
-./imapsync --dry \
+# Copy email older than 175 days to Archive folder.
+# Source mail will only be deleted and expunged on successful copy.
+# Limit daily transfers to 2.5GB (Gmail download limit).
+# Existing email/folders on destination will not be deleted or overwritten.
+/opt/imapsync/imapsync \
+  --dry \
   --host1 imap.gmail.com --port1 993 --user1 {USER}@gmail.com \
     --passfile1 ~/.config/imapsync/gmail --ssl1 \
+    --delete1 --expunge1 --exitwhenover 2500000000 \
   --host2 {YOUR IMAP SERVER} --port2 993 --user2 {USER}@example.com \
-    --passfile2 ~/.config/imapsync/personal --ssl2 \
-  --subfolder2 gmail-archive --minage 30 --exitwhenover 2500000000 \
-  --delete --expunge1
+    --passfile2 ~/.config/imapsync/mox --ssl2 \
+  --subfolder2 Archive --minage 175
 ```
 
-* This will sync mail older than 30 days, and remove it from [gmail][d].
-* Gmail has a download limit of 2.5GB a day. Will safely exit when reached.
-* Ensure connections work, folders are identified, and local folder is set
-  properly.
-
 ## Install Service
+
+!!! tip "Manually run first sync to confirm it works."
+
 ``` bash
 mkdir -p ~/.config/systemd/user
 ```
 
-!!! abstract "~/.config/systemd/user/gmail-sync.service"
+!!! abstract "~/.config/systemd/user/imapsync.service"
     0644 {USER}:{USER}
 
     ``` toml
@@ -146,22 +113,20 @@ mkdir -p ~/.config/systemd/user
 
     [Service]
     Type=oneshot
-    # Use full paths and remove --dry.
+    # Use full paths.
+    # Redirect logs with --log /home/{USER}/imapsync.log.
     ExecStart=/opt/imapsync/imapsync \
-        --host1 imap.gmail.com --port1 993 --user1 {USER}@gmail.com \
-        --passfile1 /home/{USER}/.config/imapsync/gmail --ssl1 \
-        --host2 {IMAP SERVER} --port2 993 --user2 {USER}@example.com \
-        --passfile2 /home/{USER}/.config/imapsync/personal --ssl2 \
-        --subfolder2 gmail-archive --minage 30 --exitwhenover 2500000000 \
-        --delete --expunge1 \
-        --nolog
-
-    # Disable logging.
-    # StandardOutput=null
-    # StandardError=null
+              --dry \
+              --nolog \
+              --host1 imap.gmail.com --port1 993 --user1 {USER}@gmail.com \
+                --passfile1 /home/{USER}/.config/imapsync/gmail --ssl1 \
+                --delete1 --expunge1 --exitwhenover 2500000000 \
+              --host2 {YOUR IMAP SERVER} --port2 993 --user2 {USER}@example.com \
+                --passfile2 /home/media/.config/imapsync/mox --ssl2 \
+                --subfolder2 Archive --minage 175
     ```
 
-!!! abstract "~/.config/systemd/user/gmail-sync.timer"
+!!! abstract "~/.config/systemd/user/imapsync.timer"
     0644 {USER}:{USER}
 
     ``` toml
@@ -179,7 +144,7 @@ mkdir -p ~/.config/systemd/user
 ``` bash
 # Enable user gmail sync.
 systemctl --user daemon-reload
-systemctl --user enable --now gmail-sync.timer
+systemctl --user enable --now imapsync.timer
 ```
 
 ## Reference[^1][^2]
@@ -190,3 +155,5 @@ systemctl --user enable --now gmail-sync.timer
 [b]: https://imapsync.lamiral.info/INSTALL.d/INSTALL.ArchLinux.txt
 [c]: https://imapsync.lamiral.info/INSTALL.d/INSTALL.Debian.txt
 [d]: https://imapsync.lamiral.info/FAQ.d/FAQ.Gmail.txt
+[e]: https://www.newamerica.org/insights/our-vanishing-rights-time-to-update-outdated-email-privacy-law/
+[f]: https://www.law.cornell.edu/uscode/text/18/part-I/chapter-119
