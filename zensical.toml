@@ -254,7 +254,6 @@ nav = [
       "service/ca/certificates.md",
       "service/ca/certificate_revocation_list.md",
     ] },
-    "service/zensical.md",
     { NGINX = [
       "service/nginx/README.md",
       { "Manual Configuration" = [
@@ -266,10 +265,15 @@ nav = [
       ] },
       "service/nginx/troubleshooting.md",
     ] },
+    { OpenTofu = [
+      "service/opentofu/README.md",
+      "service/opentofu/encryption.md",
+    ] },
     { Systemd = [
       "service/systemd/README.md",
       "service/systemd/troubleshooting.md",
     ] },
+    "service/zensical.md",
   ] },
   { "Version Control" = [
     { Forgejo = [
