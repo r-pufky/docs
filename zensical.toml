@@ -221,6 +221,10 @@ nav = [
     ] },
     { "Incus" = [
       "os/incus/README.md",
+      "os/incus/install.md",
+      "os/incus/cluster_management.md",
+      "os/incus/migration.md",
+      "os/incus/profile.md",
     ] },
     "os/kindle.md",
     "os/pikvm.md",

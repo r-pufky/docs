@@ -1,5 +1,14 @@
 # [Release Changelog](https://keepachangelog.com/en/1.0.0/)
 
+## 4.3.3:
+Update Incus documentation.
+
+Added:
+* incus/install - Cluster node base OS installation.
+* incus/cluster_management - Cluster management.
+* incus/migration - Migrate LXC containers from PVE to Incus.
+* incus/profile - Incus profile documentation.
+
 ## 4.3.2:
 Add initial Incus documentation.
 
