@@ -2,58 +2,6 @@
 Only install/upgrade one cluster node at a time. Configure all nodes
 homogeneously.
 
-## Initial Cluster Node
-
-``` bash
-incus admin init  # --preseed < preseed.yml to import existing configuration.
-Would you like to use clustering? (yes/no) [default=no]: yes
-
-# FRR Cluster network.
-What IP address or DNS name should be used to reach this server? [default=10.11.11.10]:
-
-Are you joining an existing cluster? (yes/no) [default=no]: no
-What member name should be used to identify this server in the cluster? [default=hv1]:
-
-# Configure storage pools separately.
-Do you want to configure a new local storage pool? (yes/no) [default=yes]: no
-Do you want to configure a new remote storage pool? (yes/no) [default=no]: no
-
-# Initial interface to host instances on (not cluster network).
-Would you like to use an existing bridge or host interface? (yes/no) [default=no]: yes
-Name of the existing bridge or host interface: vmbr0
-Would you like stale cached images to be updated automatically? (yes/no) [default=yes]: yes
-Would you like a YAML "init" preseed to be printed? (yes/no) [default=no]: no
-
-incus admin init --dump  # Display the preseed configuration.
-incus cluster list  # Shows all connected nodes.
-```
-
-## Joining Additional Nodes
-
-``` bash
-# On existing cluster node.
-incus cluster add {NAME}
-
-# On joining node.
-incus config set core.https_address=10.11.11.10:8443
-
-# TODO: document when executed.
-# Joining a cluster wipes any local pre-existing configuration.
-incus admin init  # Yes to clustering/joining.
-incus cluster list  # Should show all connected nodes.
-```
-
-## Reset Cluster
-
-!!! danger "Data destructive."
-
-``` bash
-systemctl stop incus.service incus.socket
-rm -rf /var/lib/incus  # All state and storage pools will be deleted.
-systemctl start incus.service incus.socket
-incus admin init
-```
-
 ## Storage
 Create both local LVM and NFS storage pools.
 
@@ -61,15 +9,7 @@ Create both local LVM and NFS storage pools.
     **Storage** pools are managed by Incus and used to host container and VM
     filesystems. Do **NOT** place user data in these locations.
 
-!!! warning "Adding cluster nodes will update existing pools"
-    Adding Incus cluster nodes with **incus admin init** will automatically
-    update existing storage pools with the new member provided the target
-    locations exist. This is preferred over rebind mounts and symlinks.
-
-    Always ensure new directories are created.
-
-    Any manually managed storage pools outside of this process must migrate
-    user data and re-create the storage pools with the specified nodes.
+!!! warning "NFS dir mounts are considered **local** storage"
 
 ### Local LVM
 Setup local LVM for block devices requiring high IOPS. Explicitly set as
@@ -87,6 +27,7 @@ lsblk
 
 # Create GPT partition with rest of space.
 parted -a optimal /dev/nvme0n1
+print
 ⋮ ...
 ⋮ Number  Start   End     Size    File system  Name  Flags
 ⋮         17.4kB  1049kB  1031kB  Free Space
@@ -125,7 +66,7 @@ lvs
 ⋮ IncusThinPool local twi-a-tz-- 1.77t             0.00   10.41=
 ```
 
-### NFS
+### Default (NFS)
 Setup NFS dir for standard block devices. Explicitly set as default device.
 
 ``` bash
@@ -136,8 +77,8 @@ sudo mount -a
 
 # Update Incus service to required NFS before starting.
 systemctl edit incus.service  # /etc/systemd/system/incus.service.d/override.conf
-⋮ [Unit]
-⋮ RequiresMountsFor=/d/incus
+⋮[Unit]
+⋮RequiresMountsFor=/d/incus
 
 systemctl daemon-reload
 systemctl show -p RequiresMountsFor incus.service
@@ -146,7 +87,7 @@ systemctl restart incus.service
 # Create per-node 'default' storage pools on NFS mounts.
 mkdir -p /d/incus/pools/hv{1,2,3}
 
-# Repeat for each added node.
+# Repeat for each current node.
 incus storage create --target=hv1 default dir source=/d/incus/pools/hv1
 
 # Create the pool. 'incus admin init' will prompt to specify dir source when
@@ -165,26 +106,122 @@ incus list
 Offload backup and image storage to NFS via dir storage mapping.
 
 ``` bash
-mkdir -p /d/incus/var
+mkdir -p /d/incus/data/{hv1,hv2,hv3}
 
-# Repeat for each added node.
-incus storage create incus-var dir source=/d/incus/var_lib --target=hv1
+# Repeat for each current node.
+incus storage create incus-data dir source=/d/incus/data/hv1 --target=hv1
 
 # Create the pool. 'incus admin init' will prompt to specify dir source when
 # joining a node.
-incus storage create incus-var dir
+incus storage create incus-data dir source=/d/incus/data/hv1
 
 # Create separate volumes for each node.
-incus storage volume create incus-var backups-hv1
-incus storage volume create incus-var images-hv1
+incus storage volume create incus-data backups-hv1
+incus storage volume create incus-data images-hv1
 
 # Bind each cluster node to dedicated volumes.
-incus config set storage.backups_volume=incus-var/backups-hv1 --target=hv1
-incus config set storage.images_volume=incus-var/images-hv1 --target=hv1
+incus config set storage.backups_volume=incus-data/backups-hv1 --target=hv1
+incus config set storage.images_volume=incus-data/images-hv1 --target=hv1
 
 # Confirm storage is relocated.
 incus config show
-incus storage volume list incus-var
+⋮config:
+⋮  cluster.https_address: 10.11.11.20:8443
+⋮  core.https_address: :8443
+⋮  core.remote_token_expiry: 1H
+⋮  storage.backups_volume: incus-data/backups-hv1
+⋮  storage.images_volume: incus-data/images-hv1
+incus storage volume list incus-data
+```
+
+## Initial Cluster Node
+
+``` bash
+incus admin init  # --preseed < preseed.yml to import existing configuration.
+Would you like to use clustering? (yes/no) [default=no]: yes
+
+# FRR Cluster network.
+What IP address or DNS name should be used to reach this server? [default=10.11.11.10]:
+
+Are you joining an existing cluster? (yes/no) [default=no]: no
+What member name should be used to identify this server in the cluster? [default=hv1]:
+
+# Configure storage pools separately.
+Do you want to configure a new local storage pool? (yes/no) [default=yes]: no
+Do you want to configure a new remote storage pool? (yes/no) [default=no]: no
+
+# Initial interface to host instances on (not cluster network).
+Would you like to use an existing bridge or host interface? (yes/no) [default=no]: yes
+Name of the existing bridge or host interface: vmbr0
+Would you like stale cached images to be updated automatically? (yes/no) [default=yes]: yes
+Would you like a YAML "init" preseed to be printed? (yes/no) [default=no]: no
+
+incus admin init --dump  # Display the preseed configuration.
+incus cluster list  # Shows all connected nodes.
+```
+
+## Joining Additional Nodes
+See [Storage](#storage) to ensure required dir storage mounts exists before
+adding a new node (locally mounted dir storage should be added before
+creation).
+
+``` bash
+# On existing cluster node.
+incus cluster add {NAME}
+⋮Member {NAME} join token: {TOKEN}
+
+# Expose joining node API IP (not cluster network) so existing cluster can
+# communicate for setup.
+incus config set core.https_address=:8443
+
+# Confirm local NFS mounts have been created and point to new node (see
+# Storage).
+incus storage show default --target hv2
+⋮config:
+⋮  source: /d/incus/pools/hv2
+⋮description: ""
+⋮name: default
+⋮driver: dir
+⋮used_by:
+⋮  - /1.0/profiles/default
+⋮status: Created
+⋮locations:
+⋮  - hv3
+⋮  - hv2
+root@hv2:/# incus storage show incus-data --target hv2
+⋮config:
+⋮  source: /d/incus/data/hv2
+⋮description: ""
+⋮name: incus-data
+⋮driver: dir
+⋮used_by: []
+⋮status: Created
+⋮locations:
+⋮  - hv3
+⋮  - hv2
+
+# Preseed cluster join without local storage mounts (NFS).
+vim /tmp/preseed.yml
+⋮cluster:
+⋮  enabled: true
+⋮  server_name: hv2
+⋮  server_address: 10.11.11.20:8443
+⋮  cluster_token: "<PASTE_NEW_TOKEN>"
+
+incus admin init --preseed < /tmp/preseed.yaml
+
+incus cluster list  # Should show all connected nodes.
+```
+
+## Reset Cluster
+
+!!! danger "Data destructive."
+
+``` bash
+systemctl stop incus.service incus.socket
+rm -rf /var/lib/incus  # All state and storage pools will be deleted.
+systemctl start incus.service incus.socket
+incus admin init
 ```
 
 ## Default Cluster Profile
@@ -204,12 +241,47 @@ incus profile edit default
 # default (NFS) disk store.
 ```
 
+## API Access
+**incus-client** and **incus-migration** use Incus's REST API for interacting
+with the cluster. No SSH is required.
+
+### Generate Enrollment Token
+Enrollment Tokens are one-time use and used to generate TLS certificates. TLS
+certificates are retained until expiry or removed from the trust store.
+
+``` bash
+# Expose API and generate enrollment token.
+incus config set core.https_address=:8443
+incus config set core.remote_token_expiry=1H  # Token must be used in 1 hour.
+incus config trust add proxmox-migration  # Single use token.
+
+# TLS trust list can be shown and expired.
+incus config trust list
+incus config trust remove {FINGERPRINT}
+```
+
+See [Incus client configuration][a].
+
+### Management Trusts and Tokens
+
+``` bash
+# Show current trusts.
+incus config trust list
+incus config trust list-tokens
+
+# Remove trust.
+incus config trust remove {FINGERPRINT}
+incus config trust remove-token {TOKEN}
+```
+
 ## Instance Resource Usage
 
 ``` bash
 # Show detailed snapshot
-incus info xplex
+incus info plex
 
 # Show CPU, Memory, Disk Use
 incus top --refresh 10
 ```
+
+[a]: README.md#incus-client

@@ -1,5 +1,18 @@
 # [Release Changelog](https://keepachangelog.com/en/1.0.0/)
 
+## 4.3.4:
+Update Incus documentation.
+
+Added:
+* incus/README - Client usage instructions.
+* incus/profile - Audio passthrough, user tags, proxmox option translations.
+* incus/migration - Added VM migration instructions.
+* incus/cluster_management - Added node join instructions, re-order storage instructions.
+
+Changed:
+* incus/profile - Move VLANs to NIC. Device profiles overwritten not merged.
+* incus/install - Use Vanilla Debian Trixie FRR setup instead of assuming proxmox customizations.
+
 ## 4.3.3:
 Update Incus documentation.
 

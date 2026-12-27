@@ -168,7 +168,7 @@ Use compressed RAM for SWAP instead of disk. RAM only used when SWAP is needed.
 apt install systemd-zram-generator
 ```
 
-!!! abstract "/etc/systemd/zram-generator.conf.d/incus.conf"
+!!! abstract "/etc/systemd/zram-generator.conf.d/override.conf"
     0644 root:root
 
     ``` bash
@@ -270,7 +270,35 @@ lspci -k
     0640 frr:frr
 
     ``` ini
-      fabricd=yes
+    bgpd=yes
+    bfdd=yes
+    fabricd=yes
+
+    vtysh_enable=yes
+    zebra_options='-A 127.0.0.1 -s 90000000'
+    mgmtd_options='-A 127.0.0.1'
+    bgpd_options='-A 127.0.0.1'
+    ospfd_options='-A 127.0.0.1'
+    ospf6d_options='-A ::1'
+    ripd_options='-A 127.0.0.1'
+    ripngd_options='-A ::1'
+    isisd_options='-A ::1'
+    pimd_options='-A 127.0.0.1'
+    pim6d_options='-A ::1'
+    ldpd_options='-A 127.0.0.1'
+    nhrpd_options='-A 127.0.0.1'
+    eigrpd_options='-A 127.0.0.1'
+    babeld_options='-A 127.0.0.1'
+    sharpd_options='-A 127.0.0.1'
+    pbrd_options='-A 127.0.0.1'
+    staticd_options='-A 127.0.0.1'
+    bfdd_options='-A 127.0.0.1'
+    fabricd_options='-A 127.0.0.1'
+    vrrpd_options='-A 127.0.0.1'
+    pathd_options='-A 127.0.0.1'
+    frr_profile='traditional'
+    MAX_FDS=1024
+    FRR_NO_ROOT=no
     ```
 
 === "Node 1"
@@ -293,13 +321,13 @@ lspci -k
            ip router openfabric 1
            openfabric passive
           !
-          interface nic4
+          interface {NIC}
            ip router openfabric 1
            openfabric csnp-interval 2
            openfabric hello-interval 1
            openfabric hello-multiplier 2
           !
-          interface nic5
+          interface {NIC}
            ip router openfabric 1
            openfabric csnp-interval 2
            openfabric hello-interval 1
@@ -334,13 +362,13 @@ lspci -k
            ip router openfabric 1
            openfabric passive
           !
-          interface nic4
+          interface {NIC}
            ip router openfabric 1
            openfabric csnp-interval 2
            openfabric hello-interval 1
            openfabric hello-multiplier 2
           !
-          interface nic5
+          interface {NIC}
            ip router openfabric 1
            openfabric csnp-interval 2
            openfabric hello-interval 1
@@ -360,6 +388,20 @@ lspci -k
 systemctl restart frr.service  # FRR non-root. Config must be owned by FRR.
 systemctl enable frr.service
 vtysh -c "show openfabric topology"
+⋮Area 1:
+⋮IS-IS paths to level-2 routers that speak IP
+⋮ Vertex          Type         Metric  Next-Hop  Interface  Parent
+⋮ ------------------------------------------------------------------
+⋮ hv2
+⋮ 10.11.11.20/32  IP internal  0                            hv2(4)
+⋮ hv1             TE-IS        10      hv1       enp7s0f0   hv2(4)
+⋮ hv3             TE-IS        10      hv3       enp7s0f1   hv2(4)
+⋮ 10.11.11.10/32  IP TE        20      hv1       enp7s0f0   hv1(4)
+⋮ 10.11.11.30/32  IP TE        20      hv3       enp7s0f1   hv3(4)
+⋮
+⋮
+⋮IS-IS paths to level-2 routers with hop-by-hop metric
+⋮ Vertex  Type  Metric  Next-Hop  Interface  Parent
 
 # Restart Networking; may take up to 1 minute over SSH.
 systemctl restart networking
