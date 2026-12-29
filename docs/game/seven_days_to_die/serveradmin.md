@@ -10,7 +10,7 @@ retrieved from any of the following:
 
 * https://steamdb.info/calculator/
 * https://steamid.io/lookup
-* http://steamid.co/
+* https://steamvaults.org/tools/steam-id-finder
 
 Input the player's name in the search field or steam page URL.
 
