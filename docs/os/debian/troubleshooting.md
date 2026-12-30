@@ -32,7 +32,7 @@ mount -t ext4 /dev/dm-1 /mnt
 # Make changes also chroot if needed.
 ```
 
-### Umount and reboot
+### Umount and Reboot
 ``` bash
 umount /mnt
 rmdir /mnt

@@ -35,8 +35,8 @@ for profile in $(incus profile list --format csv -c n); do
   incus profile show "${profile}" > "${profile}.yml"
 done
 
-# Directly edited (Descriptions can only be edited here).
-incus profile edit {NAME}
+# Descriptions are a profile property.
+incus profile set {PROFILE} --property description="Your new description here"
 
 # Created explicitly on the command line.
 incus profile create {NAME}
@@ -57,25 +57,41 @@ Profiles may be re-ordered after creation to ensure correct application.
 ``` bash
 # Show current application order.
 incus config show music | sed -n '/^profiles:/,/^devices:/p'
+incus config show music --expanded
 
 # Apply VLAN after instance configuration.
 incus profile assign music default  # Reset to default.
 incus profile add music c.c4m4nt  # Add profiles in desired order.
 ```
 
-## Profile Templates
-
-### Container Defaults
+## Default Profile
+Define default options for any instances that do not explicitly set options.
 
 ``` bash
-# Description: cpu=4 memory=4GiB nesting=true
+# Default instances will have bridged eth0 network with root disk on default
+# (NFS) disk store.
+
+# Default cluster interface to use.
+incus profile device set default eth0 nictype=bridged parent=vmbr0 vlan=5
+
+# Default cluster storage to use.
+incus profile device add default root disk path=/ pool=default
+
+# Update description.
+incus profile default --property descriptiong="eth0=vmbr0 bridged vlan=5 /=default"
+```
+
+## Resource Defaults
+
+``` bash
 incus profile create c.c4m4nt
+incus profile set c.c4m4nt --property description="LXC: cpu=4 memory=4GiB nesting=true"
 incus profile set c.c4m4nt limits.cpu=4
 incus profile set c.c4m4nt limits.memory=4GiB
 incus profile set c.c4m4nt security.nesting=true
 ```
 
-### Bootstrapping (cloud-init)
+## Bootstrapping (cloud-init)
 Cloud init is supported and can be used to setup instances for further
 management by ansible automatically.
 
@@ -111,18 +127,24 @@ incus profile remove {INSTANCE} init.ansible
 incus exec {INSTANCE} -- touch /etc/cloud/cloud-init.disabled
 ```
 
-### NIC
+## NIC
+Add to instance specific profile.
 
 ``` bash
 incus profile create music
-incus profile device add music eth0 nic \
+incus profile device add music eth0 nic \  # eth0 internal interface name.
   nictype=bridged \
   parent=vmbr0 \
   vlan=5 \
   hwaddr=10:66:6a:f5:a4:2b
+  ipv4.address=10.5.5.5/24  # OCI container only.
+  ipv4.gateway=10.5.5.1  # OCI container only.
+  # external interface name: random(default), mac (MAC address), custom.
+  # Useful for additional routing / rules externally.
+  host_name=music
 ```
 
-### UID/GID Mapping
+## UID/GID Mapping
 
 ``` yaml
 incus profile create idmap.media
@@ -133,13 +155,14 @@ incus profile create idmap.media
 # Maps media user/group to host.
 incus profile edit idmap.media
 
+# Alternatively 'both 5555 5555' will set both UID/GID.
 config:
 raw.idmap: |
     uid 5555 5555
     gid 5555 5555
 ```
 
-### GPU Passthrough
+## GPU Passthrough
 See [Mapping UID/GID](#uidgid-mapping) for mapping container UID/GID to host
 system.
 
@@ -189,7 +212,7 @@ incus exec {INSTANCE} -- ls -ln /dev/dri/renderD128
 ⋮crw-rw----+ 1 0 992 226, 128 Dec 23 23:28 /dev/dri/renderD128
 ```
 
-### Audio Passthrough
+## Audio Passthrough
 
 ``` bash
 # Sounds devices should be 0660.
@@ -228,7 +251,7 @@ incus profile device add hw.audio snd-seq unix-char path=/dev/snd/seq uid=0 gid=
 incus profile device add hw.audio snd-timer unix-char path=/dev/snd/timer uid=0 gid=29
 ```
 
-### Disks
+## Disks
 Host disk mounts are pass-through only: Incus leaves your user data untouched
 when removed.
 
@@ -240,6 +263,7 @@ when removed.
 ``` bash
 # Shared read-only media mounts.
 incus profile create d.media.ro
+
 # First: profile, Second: device name.
 incus profile device add d.media.ro d.media.ro disk \
   source=/d/art \
@@ -254,6 +278,16 @@ incus profile device add plex plex_app disk \
 incus profile device add plex plex_backup disk \
   source=/d/archive/backup/srv/plex \
   path=/srv/backup/plex
+```
+
+## OCI Environment Variables
+Set in the config section.
+
+``` bash
+incus profile create maintainerr
+incus profile set maintainerr environment.TELEMETRY "off"
+incus profile set maintainerr environment.TZ "America/Los_Angeles"
+incus profile set maintainerr user.tags "arr"
 ```
 
 ## Autostart
@@ -289,6 +323,7 @@ incus list user.tags="(game|db)"  # Return game or db.
 ```
 
 ## Proxmox Option Translations
+Instance [configuration options][c].
 
   Proxmox                                   | Incus                               | Purpose
  -------------------------------------------|-------------------------------------|---------
@@ -304,7 +339,9 @@ incus list user.tags="(game|db)"  # Return game or db.
   shared=1                                  | propagation=rslave                  | Propagate mount changes to instance.
   mountoptions=discard,noatime              | raw.mount.options="discard,noatime" | Block storage options.
   mountoptions=discard,noatime              | raw.mount.options="noatime"         | Dir storage options (passthrough to underlying filesystem, discard always removed).
-
+  unprivileged: 1                           | security.privileged=false           | Default is False.
+  N/A                                       | shift=true                          | Automatically map Host➔Container UID/GID.
 
 [a]: https://linuxcontainers.org/incus/docs/main/profiles
 [b]: cluster_management.md#default-cluster-profile
+[c]: https://linuxcontainers.org/incus/docs/main/explanation/instance_config

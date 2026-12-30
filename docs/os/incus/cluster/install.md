@@ -53,7 +53,7 @@ echo "export VISUAL=vim" >> /root/.bashrc
 echo 'export EDITOR="$VISUAL"' >> /root/.bashrc
 
 apt install vim curl gpg
-apt modernize sources
+apt modernize-sources
 ```
 
 ## Sources
@@ -127,8 +127,8 @@ apt dist-upgrade
 grep microcode /proc/cpuinfo
 
 # Some hardware requires additional firmware to be installed, check dmesg.
-reboot
 apt install firmware-mediatek
+reboot
 apt autoremove
 
 # Kernels 6.8+ automatically enable IOMMU (confirm enabled).
@@ -409,17 +409,17 @@ reboot
 ```
 
 ## Confirm
-Check these options before continuing. [Cluster management][d] assumes all
+Check these options before [provisioning][d]. [Provisioning][d] assumes all
 underlying systems have been configured. They may be created afterwards.
 
 * Networking configuration finalized.
 * [NFS][e]/[ZFS][f] mounts setup.
 * Orchestration setup.
 
-[a]: ../debian/README.md
+[a]: ../../debian/README.md
 [b]: https://github.com/zabbly/incus
 [c]: https://pve.proxmox.com/wiki/Full_Mesh_Network_for_Ceph_Server#Routed_Setup_(Simple)
-[d]: cluster_management.md
-[e]: ../../filesystem/nfs/README.md
-[f]: ../../filesystem/zfs/README.md
+[d]: provision.md
+[e]: ../../../filesystem/nfs/README.md
+[f]: ../../../filesystem/zfs/README.md
 [g]: https://github.com/systemd/zram-generator
