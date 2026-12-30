@@ -1,5 +1,17 @@
 # Troubleshooting
 
+## Slow Transfers on NFS Backed Dir Mount
+Incus dir mounts use rsync with compression by default.
+
+``` bash
+# Ensure cluster nodes are set to use fast mesh cluster network.
+incus cluster show
+⋮cluster.https_address: 10.11.11.20:844
+
+# Disable rsync compression for any NFS dir backed storage.
+incus storage set {POOl} rsync.compression false
+```
+
 ## Storage Volume Not Found
 Local dir driver requires individual creation and configuration on each node.
 

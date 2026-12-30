@@ -71,7 +71,7 @@ incus info plex
 incus top --refresh 10
 ```
 
-## Instance node management
+## Instance Node Management
 **incus init** and **incus launch** ignore which node you run the command from
 and automatically schedule new instances on whichever cluster member currently
 has the fewest instances.
@@ -115,7 +115,12 @@ incus storage volume move default/mox-data default/mox-data \
   --target hv2 \
   --destination-target hv1
 
+# Incus clients use pull/push instead of relay through client.
+incus move {NAME} --target=hv1 --mode=pull
+
 incus move {NAME} --target=hv1
+
+
 incus start {NAME}
 ```
 

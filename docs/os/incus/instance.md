@@ -70,7 +70,7 @@ Base images are minimal.
 apt install ssh
 ```
 
-### Add dir mount
+### Add Dir Mount
 Dir mounts are mounted via virtiofs / incus-agent.
 
 ``` bash
@@ -80,7 +80,7 @@ incus profile create vm-mox
 incus profile device add vm-mox mox-disk disk pool=default source=mox-data path=/opt/mox
 ```
 
-### Add block device
+### Add Block Device
 
 ``` bash
 incus storage volume create default mox-data --type=block size=15GiB

@@ -16,7 +16,7 @@ overriding an options that were set in previous profiles.
 
 * A **default** profile is automatically attached to new instances unless
   specified otherwise. Typically this sets a default network adapter and
-  storage pool. See [Default Cluster Profile][b].
+  storage pool. See [Default Cluster Profile](#default-profile).
 * Profiles are **linked**. Changes automatically propagate to instances using
   the profile.
 * Any setting configured directly on the instance overrides defined Profiles.
@@ -343,5 +343,4 @@ Instance [configuration options][c].
   N/A                                       | shift=true                          | Automatically map Host➔Container UID/GID.
 
 [a]: https://linuxcontainers.org/incus/docs/main/profiles
-[b]: cluster_management.md#default-cluster-profile
 [c]: https://linuxcontainers.org/incus/docs/main/explanation/instance_config
