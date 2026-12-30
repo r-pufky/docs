@@ -1,5 +1,11 @@
 # [Release Changelog](https://keepachangelog.com/en/1.0.0/)
 
+## 4.4.0:
+Add AI contribution policy.
+
+Added:
+* CONTRIBUTION.md - Sets project contribution policy.
+
 ## 4.3.5:
 Cleanup Incus documentation.
 
